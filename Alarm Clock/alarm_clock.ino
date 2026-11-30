@@ -9,7 +9,6 @@ RTC_DS1307 myRTC;
 
 int alarmStatus[] = {14, 13, 12};
 int alarmLight[] = {15, 16};
-
 int buzzerPin = 17;
 
 const int rows = 4, columns = 4;
@@ -24,7 +23,13 @@ uint8_t rowPins[rows] = {35, 34, 33, 26};
 
 Keypad alarmKeypad = Keypad(makeKeymap(keys), rowPins, columnPins, rows, columns);
 
+DateTime myClock;
+char daysOfTheWeek[7][4] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
+int prevSec = -1;
+char dateStatement[17];
+char timeStatement[17];
 
+bool alarmOn = false;
 
 void setup() {
   for (int i = 0; i < (sizeof(alarmStatus) / sizeof(alarmStatus[0])); i++) {
@@ -36,7 +41,11 @@ void setup() {
 
 
   Wire.begin(8,9);
-  myRTC.begin();
+  if (!myRTC.begin()) {
+    printLCD("RTC not found!", "", 3000);
+    while (true) {
+    }
+  }
   myLCD.init();
   myLCD.backlight();
 
@@ -44,43 +53,33 @@ void setup() {
 }
 
 void loop() {
-  printTimeDate();
+  printTimeDate(&myClock, daysOfTheWeek, &prevSec, dateStatement, timeStatement);
 }
 
-void printTimeDate() {
-  DateTime myClock = myRTC.now();
-  char daysOfTheWeek[7][12] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
-  int prevSec = -1;
+void printTimeDate(DateTime* myClock, char (*daysOfTheWeek)[4], int* prevSec, char* dateStatement, char* timeStatement) {
+  *myClock = myRTC.now();
 
-  char dateStatement[17];
-  char timeStatement[17];
+  if (myClock->second() != *prevSec) {
 
-  while (true) {
-    myClock = myRTC.now();
-
-    if (myClock.second() != prevSec) {
-
-      snprintf(dateStatement, sizeof(dateStatement), "%02d/%02d/%02d", myClock.month(), myClock.day(), myClock.year());
-      snprintf(timeStatement, sizeof(timeStatement), "%02d:%02d:%02d", myClock.hour(), myClock.minute(), myClock.second());
+    snprintf(dateStatement, sizeof(dateStatement), "%02d/%02d/%02d", myClock->month(), myClock->day(), myClock->year());
+    snprintf(timeStatement, sizeof(timeStatement), "%02d:%02d:%02d", myClock->hour(), myClock->minute(), myClock->second());
       
-      myLCD.setCursor(0, 0);
-      myLCD.print("    ");
-      myLCD.print(timeStatement);
-      myLCD.print("    ");
+    myLCD.setCursor(0, 0);
+    myLCD.print("    ");
+    myLCD.print(timeStatement);
+    myLCD.print("    ");
+    myLCD.setCursor(0, 1);
+    myLCD.print(" ");
+    myLCD.print(daysOfTheWeek[myClock->dayOfTheWeek()]);
+    myLCD.print(" ");
+    myLCD.print(dateStatement);
       
 
-      myLCD.setCursor(0, 1);
-      myLCD.print(" ");
-      myLCD.print(daysOfTheWeek[myClock.dayOfTheWeek()]);
-      myLCD.print(" ");
-      myLCD.print(dateStatement);
-      
-
-      prevSec = myClock.second();
-    } else {
-      delay(45);
-    }
+    *prevSec = myClock->second();
+  } else {
+    delay(45);
   }
+
 }
 
 void printLCD(String statement1, String statement2, int delayTime) {
