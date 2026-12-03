@@ -26,8 +26,10 @@ Keypad alarmKeypad = Keypad(makeKeymap(keys), rowPins, columnPins, rows, columns
 DateTime myClock;
 char daysOfTheWeek[7][4] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
 int prevSec = -1;
-char dateStatement[17];
-char timeStatement[17];
+
+const int lcdLength = 17;
+char dateStatement[lcdLength];
+char timeStatement[lcdLength];
 
 bool alarmOn = false;
 
@@ -41,37 +43,34 @@ void setup() {
 
 
   Wire.begin(8,9);
+
+  myLCD.init();
+  myLCD.backlight();
+
   if (!myRTC.begin()) {
     printLCD("RTC not found!", "", 3000);
     while (true) {
     }
   }
-  myLCD.init();
-  myLCD.backlight();
 
   printLCD("  Alarm Clock  ", "   Prototype", 3000);
 }
 
 void loop() {
-  printTimeDate(&myClock, daysOfTheWeek, &prevSec, dateStatement, timeStatement);
+  printTimeDate(&myClock, daysOfTheWeek, &prevSec, dateStatement, timeStatement, &lcdLength);
 }
 
-void printTimeDate(DateTime* myClock, char (*daysOfTheWeek)[4], int* prevSec, char* dateStatement, char* timeStatement) {
+void printTimeDate(DateTime* myClock, char (*daysOfTheWeek)[4], int* prevSec, char* dateStatement, char* timeStatement, const int* lcdLength) {
   *myClock = myRTC.now();
 
   if (myClock->second() != *prevSec) {
 
-    snprintf(dateStatement, sizeof(dateStatement), "%02d/%02d/%02d", myClock->month(), myClock->day(), myClock->year());
-    snprintf(timeStatement, sizeof(timeStatement), "%02d:%02d:%02d", myClock->hour(), myClock->minute(), myClock->second());
+    snprintf(dateStatement, *lcdLength, " %s %02d/%02d/%02d ", daysOfTheWeek[myClock->dayOfTheWeek()], myClock->month(), myClock->day(), myClock->year());
+    snprintf(timeStatement, *lcdLength, "    %02d:%02d:%02d    ", myClock->hour(), myClock->minute(), myClock->second());
       
     myLCD.setCursor(0, 0);
-    myLCD.print("    ");
     myLCD.print(timeStatement);
-    myLCD.print("    ");
     myLCD.setCursor(0, 1);
-    myLCD.print(" ");
-    myLCD.print(daysOfTheWeek[myClock->dayOfTheWeek()]);
-    myLCD.print(" ");
     myLCD.print(dateStatement);
       
 
