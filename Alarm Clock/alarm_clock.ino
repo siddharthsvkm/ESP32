@@ -1,27 +1,17 @@
 #include <RTClib.h>
 #include <LiquidCrystal_I2C.h>
 #include <Wire.h>
-#include <Keypad.h>
 
 
 LiquidCrystal_I2C myLCD(0x27, 16, 2);
 RTC_DS1307 myRTC;
 
 int alarmStatus[] = {14, 13, 12};
-int alarmLight[] = {15, 16};
+int alarmLights[] = {15, 16};
 int buzzerPin = 17;
+int editAlarm = 21;
 
-const int rows = 4, columns = 4;
-char keys[rows][columns] = {
-  {'1', '2', '3', 'A'},
-  {'4', '5', '6', 'B'},
-  {'7', '8', '9', 'C'},
-  {'*', '0', '#', 'D'}
-};
-uint8_t columnPins[columns] = {21, 20, 19, 18};
-uint8_t rowPins[rows] = {35, 34, 33, 26};
-
-Keypad alarmKeypad = Keypad(makeKeymap(keys), rowPins, columnPins, rows, columns);
+int alarmMod[] = {20, 19, 18};
 
 DateTime myClock;
 char daysOfTheWeek[7][4] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
@@ -37,10 +27,12 @@ void setup() {
   for (int i = 0; i < (sizeof(alarmStatus) / sizeof(alarmStatus[0])); i++) {
     pinMode(alarmStatus[i], OUTPUT);
   }
-  for (int i = 0; i < (sizeof(alarmLight) / sizeof(alarmLight[0])); i++) {
-    pinMode(alarmLight[i], OUTPUT);
+  for (int i = 0; i < (sizeof(alarmLights) / sizeof(alarmLights[0])); i++) {
+    pinMode(alarmLights[i], OUTPUT);
   }
-
+  for (int i = 0; i < (sizeof(alarmMod) / sizeof(alarmMod[0])); i++) {
+    pinMode(alarmMod[i], INPUT);
+  }
 
   Wire.begin(8,9);
 
