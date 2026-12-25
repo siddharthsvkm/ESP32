@@ -9,7 +9,7 @@ RTC_DS1307 myRTC;
 int alarmStatus[] = {14, 13, 12};
 int alarmLights[] = {15, 16};
 int buzzerPin = 17;
-int editAlarm = 21;
+int alarmPin = 21;
 
 int alarmMod[] = {20, 19, 18};
 
@@ -49,17 +49,19 @@ void setup() {
 }
 
 void loop() {
-  printTimeDate(&myClock, daysOfTheWeek, &prevSec, dateStatement, timeStatement, &lcdLength);
+  printTimeDate(&myClock, daysOfTheWeek, &prevSec, dateStatement, timeStatement, &lcdLength, &alarmOn);
 }
 
-void printTimeDate(DateTime* myClock, char (*daysOfTheWeek)[4], int* prevSec, char* dateStatement, char* timeStatement, const int* lcdLength) {
+void printTimeDate(DateTime* myClock, char (*daysOfTheWeek)[4], int* prevSec, char* dateStatement, char* timeStatement, const int* lcdLength, bool* alarmOn) {
   *myClock = myRTC.now();
-
+  
   if (myClock->second() != *prevSec) {
-
     snprintf(dateStatement, *lcdLength, " %s %02d/%02d/%02d ", daysOfTheWeek[myClock->dayOfTheWeek()], myClock->month(), myClock->day(), myClock->year());
-    snprintf(timeStatement, *lcdLength, "    %02d:%02d:%02d    ", myClock->hour(), myClock->minute(), myClock->second());
-      
+    if (*alarmOn) {
+      snprintf(timeStatement, *lcdLength, "  %02d:%02d:%02d %s  ", myClock->hour(), myClock->minute(), myClock->second(), "On");
+    } else {
+      snprintf(timeStatement, *lcdLength, "  %02d:%02d:%02d %s  ", myClock->hour(), myClock->minute(), myClock->second(), "Off");
+    }
     myLCD.setCursor(0, 0);
     myLCD.print(timeStatement);
     myLCD.setCursor(0, 1);
