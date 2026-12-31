@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "author": "Siddharth Sivakumar",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-s2-devkitm-1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    {
+      "type": "wokwi-buzzer",
+      "id": "bz1",
+      "top": 60,
+      "left": -113.4,
+      "attrs": { "volume": "0.1" }
+    }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "bz1:2", "esp:12", "red", [ "v0" ] ],
+    [ "esp:GND.1", "bz1:1", "black", [ "h0" ] ]
+  ],
+  "dependencies": {}
+}
