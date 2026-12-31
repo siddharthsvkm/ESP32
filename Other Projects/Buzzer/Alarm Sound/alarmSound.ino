@@ -25,7 +25,7 @@ void loop() {
 void alarmTone(int* alarmPin) {
   while (true) {
     for (int i = 1; i < 6; i++) {
-      int delayTime = 7 % (i + 1);
+      int delayTime = 7 % (i + 1) * 150;
       if (i % 2 == 1) {
         tone(buzzerPin, 1000);
         delay(delayTime);
